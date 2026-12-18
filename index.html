@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Lotería de los Vatos</title>
+<meta name="description" content="El billete de Navidad de los vatos">
+<meta name="theme-color" content="#0b1a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Los Vatos">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<canvas id="confeti" aria-hidden="true"></canvas>
+
+<div id="app">
+  <div id="aviso" class="aviso" hidden></div>
+
+  <!-- ═════════ BILLETE ═════════ -->
+  <section id="v-billete" class="vista activa">
+    <header class="cabecera">
+      <div class="guirnalda" aria-hidden="true"></div>
+      <p class="sobretitulo">★ Sorteo Extraordinario de Navidad <span class="js-anio"></span> ★</p>
+      <h1 class="titulo">La Lotería<br><span>de los Vatos</span></h1>
+      <div id="cuenta" class="cuenta" aria-live="polite"></div>
+    </header>
+
+    <div id="marcador" class="marcador" hidden></div>
+
+    <div class="billete">
+      <div class="billete-cab">
+        <span>BILLETE DE LOS VATOS</span>
+        <span id="billete-info">0 / 10 décimos</span>
+      </div>
+      <div id="hoja" class="hoja"></div>
+      <div class="billete-pie">22 · DICIEMBRE · <span class="js-anio"></span> — QUE NOS TOQUE EL GORDO</div>
+    </div>
+    <p class="pista">Toca un décimo para verlo en grande</p>
+  </section>
+
+  <!-- ═════════ SUBIR ═════════ -->
+  <section id="v-subir" class="vista">
+    <h2 class="h2">Sube tu décimo</h2>
+    <p class="sub">Escribe tu nombre y tu número. Verás tu décimo formarse aquí abajo.</p>
+
+    <div class="previa"><div id="previa"></div></div>
+
+    <form id="form" class="form" autocomplete="off" novalidate>
+      <label>Tu nombre
+        <input id="f-nombre" type="text" maxlength="18" placeholder="Ej. El Chino" required>
+      </label>
+      <label>Número del décimo (5 cifras)
+        <input id="f-numero" class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="00000" required>
+      </label>
+      <div class="fila">
+        <label>Serie <small>(opcional)</small>
+          <input id="f-serie" type="text" inputmode="numeric" maxlength="3" placeholder="—">
+        </label>
+        <label>Fracción <small>(opcional)</small>
+          <input id="f-fraccion" type="text" inputmode="numeric" maxlength="2" placeholder="—">
+        </label>
+      </div>
+      <label class="foto-btn">
+        <input id="f-foto" type="file" accept="image/*" hidden>
+        <span id="foto-txt">📷 Añadir foto del décimo real (opcional)</span>
+      </label>
+      <p id="f-error" class="error" role="alert"></p>
+      <button class="btn oro" type="submit">Añadir al billete</button>
+    </form>
+  </section>
+
+  <!-- ═════════ SORTEO ═════════ -->
+  <section id="v-sorteo" class="vista">
+    <h2 class="h2">El sorteo</h2>
+    <div id="estado" class="estado"></div>
+
+    <div id="premios-gordos" class="tablero"></div>
+
+    <h3 class="h3">Nuestros décimos</h3>
+    <div id="lista" class="lista"></div>
+
+    <button id="b-comprobar" class="btn oro">Comprobar ahora</button>
+    <button id="b-ensayo" class="btn fino">🎬 Ensayo general (simular sorteo)</button>
+
+    <details class="manual">
+      <summary>Introducir los premios a mano</summary>
+      <p class="sub">Por si el día del sorteo falla la comprobación automática: escribid los números premiados y la app calcula lo que os toca (se comparte con todos).</p>
+      <form id="form-manual" class="form">
+        <label>El Gordo <input name="gordo" class="num mini" inputmode="numeric" maxlength="5"></label>
+        <label>2º premio <input name="segundo" class="num mini" inputmode="numeric" maxlength="5"></label>
+        <label>3º premio <input name="tercero" class="num mini" inputmode="numeric" maxlength="5"></label>
+        <label>Cuartos (2) <input name="cuartos" inputmode="numeric" placeholder="separados por comas"></label>
+        <label>Quintos (8) <input name="quintos" inputmode="numeric" placeholder="separados por comas"></label>
+        <label>Pedrea que nos haya tocado <input name="pedrea" inputmode="numeric" placeholder="números nuestros con pedrea"></label>
+        <button class="btn fino" type="submit">Guardar premios</button>
+        <button class="btn peligro" type="button" id="b-borrar-sorteo">Borrar resultados guardados</button>
+      </form>
+    </details>
+    <p id="sync" class="sync"></p>
+  </section>
+</div>
+
+<nav class="nav">
+  <button data-v="billete" class="activa"><i>🎟️</i>Billete</button>
+  <button data-v="subir" class="central"><i>＋</i>Subir</button>
+  <button data-v="sorteo"><i>🏆</i>Sorteo</button>
+</nav>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-fondo" data-cerrar></div>
+  <div class="modal-caja">
+    <button class="cerrar" data-cerrar aria-label="Cerrar">✕</button>
+    <div id="modal-cont"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
