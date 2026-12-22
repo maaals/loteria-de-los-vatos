@@ -110,29 +110,24 @@
   }
 
   /* ═════════ Resultados oficiales (automático) ═════════ */
-  const FUENTE = 'https://api.elpais.com/ws/LoteriaNavidadPremiados?n=';
-  const VIAS = [
-    (u) => u,
-    (u) => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
-    (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-    (u) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+  // Fuente: API JSON estática de la comunidad (datos de RTVE), con copia en GitHub.
+  // Los importes vienen por serie (10 décimos), así que se dividen entre 10.
+  const FUENTES = [
+    'https://api-loteria.pabloclementeperez.com/output/',
+    'https://raw.githubusercontent.com/pclemente/NumerosLoteriaNavidad/main/output/',
   ];
-  let viaBuena = 0;
 
-  async function pide(n) {
+  async function pide(fichero) {
     let ultimo;
-    for (let k = 0; k < VIAS.length; k++) {
-      const i = (viaBuena + k) % VIAS.length;
+    for (const base of FUENTES) {
       try {
         const ctl = new AbortController();
-        const t = setTimeout(() => ctl.abort(), 9000);
-        const r = await fetch(VIAS[i](FUENTE + n + '&_=' + Date.now()), { signal: ctl.signal, cache: 'no-store' });
+        const t = setTimeout(() => ctl.abort(), 12000);
+        const r = await fetch(base + fichero + '.json?_=' + Date.now(), { signal: ctl.signal, cache: 'no-store' });
         clearTimeout(t);
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        const txt = await r.text();
-        const json = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+        const json = await r.json();
         if (json.error) throw new Error('La fuente devolvió un error');
-        viaBuena = i;
         return json;
       } catch (e) { ultimo = e; }
     }
@@ -140,10 +135,11 @@
   }
 
   async function compruebaOficial() {
-    const res = await pide('resumen');
+    const [res, todos] = await Promise.all([pide('LoteriaNavidadResumen'), pide('LoteriaNavidad')]);
+    if (+res.year !== CFG.ANIO || +todos.year !== CFG.ANIO) return { status: 0 };
     const st = +res.status || 0;
     if (st === 0) return { status: 0 };
-    const num = (k) => (res[k] != null && +res[k] >= 0 && res[k] !== -1 ? cinco(res[k]) : null);
+    const num = (k) => (res[k] != null && +res[k] >= 0 ? cinco(res[k]) : null);
     const s = {
       status: st, fuente: 'auto', updated: Date.now(),
       main: {
@@ -151,13 +147,13 @@
         cuartos: [num('numero4'), num('numero5')].filter(Boolean),
         quintos: [6, 7, 8, 9, 10, 11, 12, 13].map((i) => num('numero' + i)).filter(Boolean),
       },
-      pedrea: (estado.sorteo && estado.sorteo.pedrea) || [],
+      pedrea: [],
       premios: {},
     };
-    const nums = [...new Set(lista().map((d) => d.numero))];
-    await Promise.all(nums.map(async (n) => {
-      try { const r = await pide(+n); if (r.premio != null) s.premios[n] = +r.premio; } catch {}
-    }));
+    for (const d of lista()) {
+      const v = todos[String(+d.numero)];
+      if (v != null) s.premios[d.numero] = Math.round(+v / 10);
+    }
     return s;
   }
 

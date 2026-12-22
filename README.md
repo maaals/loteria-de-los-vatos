@@ -37,9 +37,10 @@ Sin este paso la app funciona en *modo local*: cada móvil solo ve lo que se ha 
 
 ## Sobre la comprobación de premios
 
-- Los resultados se consultan en el servicio público de El País para el Sorteo de Navidad
-  (directamente y, si el navegador lo bloquea, a través de pasarelas CORS públicas). Es un servicio
-  de terceros no oficial: si el día 22 no respondiera, usad **«Introducir los premios a mano»**.
+- Los resultados se consultan en la API JSON pública de
+  [pclemente/NumerosLoteriaNavidad](https://github.com/pclemente/NumerosLoteriaNavidad)
+  (datos de RTVE, actualizados cada 5 minutos durante el sorteo). Es un servicio de terceros no
+  oficial: si no respondiera, usad **«Introducir los premios a mano»**.
 - Los importes son **por décimo (20 €)** y orientativos. El resultado válido es siempre el de la
   lista oficial de Loterías y Apuestas del Estado.
 - A mano, la app calcula Gordo, 2º, 3º, cuartos, quintos, aproximaciones, centenas, dos últimas
